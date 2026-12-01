@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-main: #0B0F17;
+    --bg-card: #131B2B;
+    --bg-card-hover: #192439;
+    --border-color: #243048;
+    --gold-primary: #E5C07B;
+    --gold-bright: #F6D58D;
+    --gold-glow: rgba(229, 192, 123, 0.2);
+    --bronze: #C88D48;
+    --text-primary: #F3F4F6;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-emerald: #10B981;
+    --accent-blue: #38BDF8;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+}
+
+.font-cinzel {
+    font-family: 'Cinzel', serif;
+}
+
+/* Glassmorphism & Borders */
+.glass-panel {
+    background: rgba(19, 27, 43, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+}
+
+.gold-border-glow {
+    border: 1px solid rgba(229, 192, 123, 0.35);
+    box-shadow: 0 0 20px rgba(229, 192, 123, 0.1);
+}
+
+.gold-gradient-text {
+    background: linear-gradient(135deg, #FFF1CA 0%, #E5C07B 50%, #C88D48 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Hide scrollbars cleanly for swipeable horizontal tabs */
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Custom Scrollbar for Desktop */
+@media (min-width: 768px) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #0B0F17;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #243048;
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #3B4B68;
+    }
+}
+
+/* Safe area bottom padding for notched phones */
+.safe-bottom {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Day Badges */
+.day-tab {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.day-tab.active {
+    background: linear-gradient(135deg, rgba(229, 192, 123, 0.2) 0%, rgba(200, 141, 72, 0.25) 100%);
+    border-color: var(--gold-primary);
+    color: var(--gold-bright);
+    box-shadow: 0 4px 15px rgba(229, 192, 123, 0.15);
+}
+
+/* Exercise Cards */
+.exercise-card {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+    .exercise-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(229, 192, 123, 0.4);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(229, 192, 123, 0.08);
+    }
+}
+
+.exercise-card.completed {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, rgba(19, 27, 43, 0.95) 100%);
+}
+
+/* Modal & Bottom-Sheet animation */
+.modal-enter {
+    animation: modalSheetUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalSheetUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (min-width: 640px) {
+    @keyframes modalSheetUp {
+        from {
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+}
+
+/* Pulse animation for timer */
+@keyframes timerPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.pulse-ring {
+    animation: timerPulse 1s infinite ease-in-out;
+}

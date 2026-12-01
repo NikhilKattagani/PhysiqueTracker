@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0B0F17">
+    <title>Olympian Body - Greek Physique Mobile App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="images/stomach_vacuum.png">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0B0F17',
+                        cardDark: '#131B2B',
+                        gold: '#E5C07B',
+                        goldBright: '#F6D58D',
+                        bronze: '#C88D48'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-obsidian text-slate-100 min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Top Navigation Bar (Compact on Mobile, Full on Desktop) -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-b border-slate-800/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black shrink-0">
+                    <i data-lucide="crown" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-wider font-cinzel gold-gradient-text leading-tight truncate">
+                        OLYMPIAN BODY
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium tracking-wide uppercase truncate">
+                        Greek Physique • Fixed DB
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rest Timer Widget -->
+            <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/90 border border-slate-800 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-inner shrink-0">
+                <button onclick="openMobileTimerModal()" class="flex items-center gap-1.5 sm:cursor-default">
+                    <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+                    <span id="timer-display" class="font-mono text-sm sm:text-lg font-black text-amber-300 tracking-wider">01:00</span>
+                </button>
+                <div class="flex items-center gap-1 border-l border-slate-800 pl-2 sm:pl-3">
+                    <button id="timer-toggle-btn" onclick="toggleTimer()" 
+                            class="px-2.5 py-1.5 sm:py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs font-bold transition-all flex items-center gap-1 min-h-[34px]">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Start</span>
+                    </button>
+                    <button onclick="resetTimer()" title="Reset to 60s" 
+                            class="p-1.5 sm:p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-h-[34px]">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <!-- Quick Preset buttons (Desktop) -->
+                <div class="hidden md:flex items-center gap-1 border-l border-slate-800 pl-2 text-[11px] font-bold text-slate-400">
+                    <button onclick="setTimerPreset(45)" class="px-1.5 py-0.5 rounded hover:text-amber-300 hover:bg-slate-800">45s</button>
+                    <button onclick="setTimerPreset(60)" class="px-1.5 py-0.5 rounded hover:text-amber-300 hover:bg-slate-800">60s</button>
+                    <button onclick="setTimerPreset(90)" class="px-1.5 py-0.5 rounded hover:text-amber-300 hover:bg-slate-800">90s</button>
+                    <button onclick="setTimerPreset(120)" class="px-1.5 py-0.5 rounded hover:text-amber-300 hover:bg-slate-800">2m</button>
+                </div>
+            </div>
+
+            <!-- Quick Actions (Desktop only; moved to Bottom Bar on Mobile) -->
+            <div class="hidden md:flex items-center gap-2.5">
+                <button id="desktop-nav-workout" onclick="switchMainView('workout')" 
+                        class="px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 text-xs font-bold text-amber-300 transition-all flex items-center gap-2">
+                    <i data-lucide="dumbbell" class="w-4 h-4"></i>
+                    <span>Workout</span>
+                </button>
+                <button id="desktop-nav-diet" onclick="switchMainView('diet')" 
+                        class="px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-2">
+                    <i data-lucide="utensils" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Food Intake</span>
+                </button>
+                <button onclick="openHistoryView()" 
+                        class="px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+                    <span>Logs</span>
+                </button>
+                <button onclick="openAdonisModal()" 
+                        class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-black transition-all flex items-center gap-1.5 shadow-md shadow-amber-500/20">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                    <span>Ratio</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Extra bottom padding on mobile for bottom nav) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-24 md:pb-10 space-y-5 sm:space-y-8">
+
+        <!-- WORKOUT VIEW -->
+        <div id="workout-view" class="space-y-5 sm:space-y-8">
+
+        <!-- Golden Ratio Target Banner -->
+        <section class="glass-panel gold-border-glow rounded-2xl sm:rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+            <div class="absolute -right-16 -top-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6 relative z-10">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 text-[11px] font-bold mb-2 border border-amber-500/20">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> Target Proportions (5'9")
+                    </div>
+                    <h2 class="text-xl sm:text-3xl font-extrabold font-cinzel text-white leading-tight">
+                        Adonis Ratio: <span class="gold-gradient-text">1.618 V-Taper</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
+                        Wide lateral delts, upper chest shelf, 31.5" vacuum waist & 147g protein recomp.
+                    </p>
+                </div>
+
+                <!-- Stats Dashboard Grid -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 shrink-0">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 text-center">
+                        <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5 sm:mb-1">Waist Goal</span>
+                        <span class="text-sm sm:text-xl font-extrabold text-amber-300 font-mono">31.5"</span>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 text-center">
+                        <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5 sm:mb-1">Total Sets</span>
+                        <span id="stat-total-sets" class="text-sm sm:text-xl font-extrabold text-emerald-400 font-mono">0</span>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 text-center">
+                        <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold block mb-0.5 sm:mb-1">Today</span>
+                        <span id="stat-today-sets" class="text-sm sm:text-xl font-extrabold text-amber-400 font-mono">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Filter & Day Navigation Controls -->
+        <section class="space-y-3 sm:space-y-4">
+            <!-- Day Navigation Tabs (Swipeable on Mobile) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x" id="day-tabs-container">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <!-- Search Bar & Filters -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3 border border-slate-800">
+                <!-- Search Input (text-base prevents iOS auto-zoom) -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" 
+                           placeholder="Search exercise, muscle, or equipment..." 
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors min-h-[44px]">
+                </div>
+
+                <!-- Muscle Category & Sort Grid (2-col on mobile) -->
+                <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                    <div class="relative">
+                        <select id="muscle-filter" 
+                                class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-semibold text-slate-300 focus:outline-none focus:border-amber-400 cursor-pointer min-h-[44px]">
+                            <option value="all">All Muscles</option>
+                            <option value="shoulders">Shoulders</option>
+                            <option value="chest">Chest</option>
+                            <option value="back">Back & Lats</option>
+                            <option value="legs">Legs & Calves</option>
+                            <option value="arms">Arms</option>
+                            <option value="core">Core / Vacuum</option>
+                            <option value="cardio">Cardio</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                    </div>
+
+                    <div class="relative">
+                        <select id="sort-select" 
+                                class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs font-semibold text-slate-300 focus:outline-none focus:border-amber-400 cursor-pointer min-h-[44px]">
+                            <option value="default">Sort: Routine</option>
+                            <option value="name-asc">Name (A → Z)</option>
+                            <option value="name-desc">Name (Z → A)</option>
+                            <option value="muscle">Muscle Group</option>
+                            <option value="logged">Logged First</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Results Count Badge -->
+                    <span id="exercise-count" class="col-span-2 sm:col-span-1 text-center text-xs font-bold text-amber-300 bg-amber-500/10 px-3 py-2 rounded-xl border border-amber-500/20 whitespace-nowrap">
+                        0 Exercises
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exercise Cards Grid -->
+        <section id="exercises-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Dynamically populated via app.js -->
+        </section>
+
+        </div> <!-- END WORKOUT VIEW -->
+
+        <!-- FOOD INTAKE & NUTRITION VIEW -->
+        <div id="diet-view" class="hidden space-y-5 sm:space-y-6">
+            <!-- Daily Macro Summary Banner -->
+            <section class="glass-panel gold-border-glow rounded-2xl sm:rounded-3xl p-4 sm:p-6 relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 text-[11px] font-bold mb-2 border border-emerald-500/20">
+                            <i data-lucide="utensils" class="w-3 h-3"></i> Dynamic South Indian Diet Tracker
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold font-cinzel text-white leading-tight">
+                            Daily Target: <span class="gold-gradient-text">1,760 kcal • 147g Protein</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Add or remove South Indian foods per meal. Live calculator checks remaining macros & recommends what to take.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2 mt-3">
+                            <button onclick="loadRecommendedDayTemplate()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-[11px] font-bold flex items-center gap-1.5 min-h-[36px]">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Load Recommended Day
+                            </button>
+                            <button onclick="clearTodayMeals()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-700 text-[11px] font-semibold flex items-center gap-1.5 min-h-[36px]">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Clear Today
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold block">CALORIES</span>
+                            <span id="diet-kcal-progress" class="text-xs sm:text-sm font-extrabold text-amber-300 font-mono block">0 / 1,760</span>
+                            <span id="diet-kcal-rem" class="text-[10px] text-slate-400 font-mono">1,760 left</span>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold block">PROTEIN</span>
+                            <span id="diet-protein-progress" class="text-xs sm:text-sm font-extrabold text-emerald-400 font-mono block">0 / 147g</span>
+                            <span id="diet-protein-rem" class="text-[10px] text-slate-400 font-mono">147g left</span>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold block">CARBS</span>
+                            <span id="diet-carbs-progress" class="text-xs sm:text-sm font-extrabold text-sky-400 font-mono block">0 / 196g</span>
+                            <span id="diet-carbs-rem" class="text-[10px] text-slate-400 font-mono">196g left</span>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold block">FATS</span>
+                            <span id="diet-fats-progress" class="text-xs sm:text-sm font-extrabold text-amber-400 font-mono block">0 / 50g</span>
+                            <span id="diet-fats-rem" class="text-[10px] text-slate-400 font-mono">50g left</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diet Sub-Tabs (What to Take / Avoid Completely / Eat Rarely / Smart Swaps) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x" id="diet-tabs-container">
+                <!-- Populated by app.js -->
+            </div>
+
+            <!-- Dynamic Diet Content Container -->
+            <section id="diet-content-container" class="space-y-4">
+                <!-- Populated by app.js -->
+            </section>
+        </div>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (5 Thumb-Friendly Tabs) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 md:hidden glass-panel border-t border-slate-800/90 backdrop-blur-xl safe-bottom">
+        <div class="grid grid-cols-5 h-16">
+            <button id="mobile-nav-workout" onclick="switchMainView('workout')" class="flex flex-col items-center justify-center gap-1 text-amber-300 active:scale-95 transition-transform">
+                <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">Workout</span>
+            </button>
+            <button id="mobile-nav-diet" onclick="switchMainView('diet')" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-emerald-300 active:scale-95 transition-transform">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Food</span>
+            </button>
+            <button onclick="openMobileTimerModal()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-amber-300 active:scale-95 transition-transform">
+                <i data-lucide="timer" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Timer</span>
+            </button>
+            <button onclick="openHistoryView()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-amber-300 active:scale-95 transition-transform">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Logs</span>
+            </button>
+            <button onclick="openAdonisModal()" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-amber-300 active:scale-95 transition-transform">
+                <i data-lucide="scale" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Ratio</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- LOG SET MODAL (Bottom Sheet on Mobile) -->
+    <div id="log-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-lg w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl relative max-h-[90vh] overflow-y-auto safe-bottom">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <button onclick="closeLogModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Header -->
+            <div class="mb-4 pr-8">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Log Set & Reps
+                </div>
+                <h3 id="modal-exercise-name" class="text-lg sm:text-xl font-black text-white font-cinzel leading-snug">Exercise Name</h3>
+                <p id="modal-exercise-target" class="text-xs text-slate-400 mt-0.5">Muscle Target • Sets × Reps</p>
+            </div>
+
+            <!-- Set Input Form with Mobile Touch Steppers -->
+            <form onsubmit="saveCurrentLog(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Set Stepper -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Set #</label>
+                        <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden">
+                            <button type="button" onclick="adjustNumber('input-set-num', -1, 1)" class="px-3 py-2.5 text-slate-300 hover:bg-slate-800 active:bg-slate-700 font-bold text-base min-h-[44px]">−</button>
+                            <input type="number" id="input-set-num" min="1" value="1" 
+                                   class="w-full py-2 bg-transparent text-base text-center font-mono font-bold text-amber-300 focus:outline-none">
+                            <button type="button" onclick="adjustNumber('input-set-num', 1, 1)" class="px-3 py-2.5 text-slate-300 hover:bg-slate-800 active:bg-slate-700 font-bold text-base min-h-[44px]">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Reps Stepper -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Reps <span class="text-amber-400">*</span></label>
+                        <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden">
+                            <button type="button" onclick="adjustNumber('input-reps', -1, 1)" class="px-3 py-2.5 text-slate-300 hover:bg-slate-800 active:bg-slate-700 font-bold text-base min-h-[44px]">−</button>
+                            <input type="number" id="input-reps" min="1" required placeholder="12" inputmode="numeric"
+                                   class="w-full py-2 bg-transparent text-base text-center font-mono font-bold text-emerald-400 focus:outline-none">
+                            <button type="button" onclick="adjustNumber('input-reps', 1, 1)" class="px-3 py-2.5 text-slate-300 hover:bg-slate-800 active:bg-slate-700 font-bold text-base min-h-[44px]">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Weight Used</label>
+                        <input type="text" id="input-weight" placeholder="e.g. 10kg DB" 
+                               class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm font-bold text-white focus:outline-none focus:border-amber-400 min-h-[44px]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">RPE / Effort</label>
+                        <select id="input-rpe" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-300 focus:outline-none focus:border-amber-400 min-h-[44px]">
+                            <option value="8">RPE 8 (2 RIR)</option>
+                            <option value="9">RPE 9 (1 RIR)</option>
+                            <option value="10">RPE 10 (Failure)</option>
+                            <option value="7">RPE 7 (Easy)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Form Notes</label>
+                    <input type="text" id="input-notes" placeholder="e.g. 3-sec pause felt solid" 
+                           class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-xs text-white focus:outline-none focus:border-amber-400 min-h-[44px]">
+                </div>
+
+                <button type="submit" 
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-[0.99] text-slate-950 font-black text-sm tracking-wide transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 min-h-[48px]">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Save Set & Start 60s Rest
+                </button>
+            </form>
+
+            <!-- Recent Sets History for this exercise -->
+            <div class="mt-5 pt-4 border-t border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Exercise History</span>
+                    <span class="text-[11px] text-slate-500">Saved locally</span>
+                </div>
+                <div id="modal-recent-logs" class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                    <!-- Injected via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE REST TIMER SHEET -->
+    <div id="mobile-timer-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-sm w-full rounded-t-3xl sm:rounded-3xl p-6 border border-slate-700 shadow-2xl relative safe-bottom text-center">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
+            <button onclick="closeMobileTimerModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-lg font-black font-cinzel gold-gradient-text mb-1">Rest Timer</h3>
+            <p class="text-xs text-slate-400 mb-5">Tap a preset or start countdown</p>
+
+            <div class="py-6 px-4 rounded-2xl bg-slate-900/90 border border-slate-800 mb-5">
+                <span id="mobile-timer-display" class="font-mono text-5xl font-black text-amber-300 tracking-wider">01:00</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 mb-5">
+                <button onclick="setTimerPreset(45)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 min-h-[44px]">45s</button>
+                <button onclick="setTimerPreset(60)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 min-h-[44px]">60s</button>
+                <button onclick="setTimerPreset(90)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 min-h-[44px]">90s</button>
+                <button onclick="setTimerPreset(120)" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 min-h-[44px]">2m</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button id="mobile-timer-toggle-btn" onclick="toggleTimer()" class="py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-sm flex items-center justify-center gap-2 min-h-[48px]">
+                    <i data-lucide="play" class="w-4 h-4"></i> Start
+                </button>
+                <button onclick="resetTimer()" class="py-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm flex items-center justify-center gap-2 min-h-[48px]">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXERCISE IMAGE ZOOM MODAL -->
+    <div id="image-zoom-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-2xl w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl relative max-h-[90vh] overflow-y-auto safe-bottom">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <button onclick="closeImageModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="mb-4 pr-8">
+                <h3 id="zoom-modal-title" class="text-xl sm:text-2xl font-black text-white font-cinzel">Exercise</h3>
+                <span id="zoom-modal-muscle" class="text-xs font-bold text-amber-400">Target Muscle</span>
+            </div>
+            <div class="w-full h-64 sm:h-80 rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 mb-4 flex items-center justify-center">
+                <img id="zoom-modal-img" src="" alt="Form guide" class="w-full h-full object-contain">
+            </div>
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2 text-xs leading-relaxed">
+                <p><span class="text-amber-300 font-bold">Execution & Form Cue:</span> <span id="zoom-modal-cue" class="text-slate-300"></span></p>
+                <p><span class="text-amber-300 font-bold">Recommended Tempo:</span> <span id="zoom-modal-tempo" class="text-slate-300"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOD PICKER, CALCULATOR & RECOMMENDATION MODAL (Bottom Sheet on Mobile) -->
+    <div id="food-picker-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-xl w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl relative max-h-[92vh] flex flex-col safe-bottom">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <button onclick="closeFoodPickerModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="mb-3 pr-8">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-wider mb-0.5">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add to <span id="picker-meal-label">Meal</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-black text-white font-cinzel">South Indian Food Calculator</h3>
+                <p id="picker-remaining-banner" class="text-[11px] text-slate-400 font-mono mt-0.5">Remaining: 1,760 kcal • 147g P • 196g C • 50g F</p>
+            </div>
+
+            <!-- Search + Category + Add Custom Food -->
+            <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="food-search-input" placeholder="Search idli, dosa, rice, egg, soya..."
+                           class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 min-h-[42px]">
+                </div>
+                <select id="food-category-filter" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300 focus:outline-none focus:border-emerald-400 min-h-[42px]">
+                    <option value="all">All Categories</option>
+                    <option value="protein">Proteins</option>
+                    <option value="tiffin">Tiffins</option>
+                    <option value="carbs">Rice & Breads</option>
+                    <option value="sides">Curries & Chutneys</option>
+                    <option value="fruits">Fruits, Raw Veg & Dried Fruits</option>
+                    <option value="fats">Fats & Nuts</option>
+                    <option value="snack">Snacks / Red Zone</option>
+                    <option value="drinks">Drinks</option>
+                </select>
+                <button type="button" onclick="toggleCustomFoodForm()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 min-h-[42px] whitespace-nowrap">
+                    + Custom
+                </button>
+            </div>
+
+            <!-- Custom Food Form (Hidden by default) -->
+            <form id="custom-food-form" onsubmit="saveNewCustomFood(event)" class="hidden p-3.5 mb-3 rounded-2xl bg-slate-900/95 border border-amber-500/30 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-300">Add New Food to Database</span>
+                    <button type="button" onclick="toggleCustomFoodForm()" class="text-[11px] text-slate-400 hover:text-white">Cancel</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="cf-name" required placeholder="Food Name (e.g. Ragi Mudde)" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-white">
+                    <input type="text" id="cf-unit" required placeholder="Unit (e.g. 1 ball / 100g)" class="px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-white">
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <input type="number" id="cf-kcal" required min="0" step="1" placeholder="kcal" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-amber-300">
+                    <input type="number" id="cf-protein" required min="0" step="0.1" placeholder="Prot (g)" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-emerald-400">
+                    <input type="number" id="cf-carbs" required min="0" step="0.1" placeholder="Carb (g)" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-sky-400">
+                    <input type="number" id="cf-fat" required min="0" step="0.1" placeholder="Fat (g)" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-amber-400">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">Save Food to Catalog</button>
+            </form>
+
+            <!-- Scrollable Food List -->
+            <div id="food-catalog-list" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-3 min-h-[160px] max-h-[34vh]">
+                <!-- Populated by app.js -->
+            </div>
+
+            <!-- Selected Food Quantity Calculator & Recommendation Box -->
+            <div id="selected-food-calc" class="hidden p-3.5 rounded-2xl bg-slate-900/95 border border-slate-700 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div id="calc-food-name" class="text-sm font-extrabold text-white">Selected Food</div>
+                        <div id="calc-food-unit" class="text-[11px] text-slate-400">per unit</div>
+                    </div>
+                    <div class="flex items-center bg-slate-950 border border-slate-700 rounded-xl overflow-hidden">
+                        <button type="button" onclick="adjustFoodQty(-0.5)" class="px-3 py-1.5 text-slate-300 hover:bg-slate-800 font-bold text-base min-h-[40px]">−</button>
+                        <input type="number" id="calc-food-qty" value="1" min="0.5" step="0.5" oninput="updateFoodCalcPreview()"
+                               class="w-14 py-1.5 bg-transparent text-base text-center font-mono font-bold text-amber-300 focus:outline-none">
+                        <button type="button" onclick="adjustFoodQty(0.5)" class="px-3 py-1.5 text-slate-300 hover:bg-slate-800 font-bold text-base min-h-[40px]">+</button>
+                    </div>
+                </div>
+
+                <!-- Live Calculated Macros -->
+                <div class="grid grid-cols-4 gap-2 text-center bg-slate-950/80 p-2 rounded-xl border border-slate-800 font-mono">
+                    <div><span class="text-[10px] text-slate-400 block">KCAL</span><span id="calc-res-kcal" class="text-xs font-bold text-amber-300">0</span></div>
+                    <div><span class="text-[10px] text-slate-400 block">PROT</span><span id="calc-res-prot" class="text-xs font-bold text-emerald-400">0g</span></div>
+                    <div><span class="text-[10px] text-slate-400 block">CARB</span><span id="calc-res-carb" class="text-xs font-bold text-sky-400">0g</span></div>
+                    <div><span class="text-[10px] text-slate-400 block">FAT</span><span id="calc-res-fat" class="text-xs font-bold text-amber-400">0g</span></div>
+                </div>
+
+                <!-- Real-Time Recommendation Verdict -->
+                <div id="calc-recommendation-box" class="p-2.5 rounded-xl text-xs border">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <button type="button" onclick="confirmAddFoodToMeal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black text-sm flex items-center justify-center gap-2 min-h-[46px]">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Add to Meal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKOUT HISTORY & LOGS MODAL -->
+    <div id="history-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-3xl w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl relative max-h-[88vh] flex flex-col safe-bottom">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <button onclick="closeHistoryView()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pr-8">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-white font-cinzel gold-gradient-text">Workout Database Logs</h3>
+                    <p class="text-xs text-slate-400">All stored sets, reps, and performance data</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="exportDatabaseData()" class="px-3 py-2 rounded-lg bg-slate-800 text-xs font-semibold text-slate-300 hover:bg-slate-700 flex items-center gap-1 min-h-[38px]">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+                    </button>
+                    <button onclick="clearAllWorkoutLogs()" class="px-3 py-2 rounded-lg bg-red-500/10 text-xs font-semibold text-red-400 hover:bg-red-500/20 border border-red-500/30 flex items-center gap-1 min-h-[38px]">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
+                    </button>
+                </div>
+            </div>
+            <div id="history-logs-container" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <!-- Dynamically rendered -->
+            </div>
+        </div>
+    </div>
+
+    <!-- GOLDEN RATIO ADONIS CALCULATOR MODAL -->
+    <div id="adonis-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-end sm:items-center justify-center sm:p-4">
+        <div class="glass-panel modal-enter max-w-md w-full rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl relative safe-bottom">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <button onclick="closeAdonisModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-xl font-black text-white font-cinzel gold-gradient-text mb-1">Adonis Index Calculator</h3>
+            <p class="text-xs text-slate-400 mb-4">Shoulder-to-Waist ratio (Golden Ratio = 1.618)</p>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Shoulder Circumference (inches)</label>
+                    <input type="number" id="calc-shoulders" step="0.1" inputmode="decimal" placeholder="e.g. 48.5" 
+                           class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 min-h-[44px]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">Waist at Navel (inches)</label>
+                    <input type="number" id="calc-waist" step="0.1" inputmode="decimal" placeholder="e.g. 33.0" 
+                           class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:border-amber-400 min-h-[44px]">
+                </div>
+                <button onclick="calculateAdonisRatio()" 
+                        class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition-colors min-h-[48px]">
+                    Calculate Ratio
+                </button>
+            </div>
+            <div id="adonis-result" class="hidden p-4 rounded-xl bg-slate-900 border border-slate-800 text-center">
+                <span class="text-xs text-slate-400 block mb-1">Current Ratio</span>
+                <span id="adonis-ratio-val" class="text-2xl font-black text-amber-300 font-mono">1.47</span>
+                <p id="adonis-verdict" class="text-xs text-slate-300 mt-2"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification (Positioned above mobile bottom nav) -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none flex items-center gap-2">
+        Log Saved!
+    </div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Register PWA Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        function scrollToTopRoutine() {
+            closeHistoryView();
+            closeAdonisModal();
+            closeMobileTimerModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openMobileTimerModal() {
+            document.getElementById('mobile-timer-modal').classList.remove('hidden');
+            document.getElementById('mobile-timer-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeMobileTimerModal() {
+            document.getElementById('mobile-timer-modal').classList.add('hidden');
+            document.getElementById('mobile-timer-modal').classList.remove('flex');
+        }
+
+        function openHistoryView() {
+            renderFullHistory();
+            document.getElementById('history-modal').classList.remove('hidden');
+            document.getElementById('history-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeHistoryView() {
+            document.getElementById('history-modal').classList.add('hidden');
+            document.getElementById('history-modal').classList.remove('flex');
+        }
+
+        async function renderFullHistory() {
+            const logs = await window.db.getAllLogs();
+            const container = document.getElementById('history-logs-container');
+            if (logs.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-500 py-12">No logs saved in the database yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = logs.map(l => `
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-white text-sm">${l.exerciseName}</div>
+                        <div class="text-slate-400 mt-0.5">
+                            <span class="text-amber-400 font-bold">Set ${l.setNumber}:</span> 
+                            <span class="text-emerald-400 font-bold">${l.reps} reps</span> @ ${l.weight}
+                            ${l.rpe ? `<span class="ml-1 px-1.5 py-0.2 bg-slate-800 text-slate-400 rounded">RPE ${l.rpe}</span>` : ''}
+                        </div>
+                        ${l.notes ? `<div class="text-[11px] text-slate-500 mt-1 italic">"${l.notes}"</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[11px] text-slate-500">${l.date}</span>
+                        <button onclick="deleteAndRefreshHistory(${l.id})" class="text-red-400/60 hover:text-red-400 p-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function deleteAndRefreshHistory(id) {
+            await window.db.deleteLog(id);
+            await refreshLoggedStatus();
+            renderExercises();
+            updateMetricsDashboard();
+            renderFullHistory();
+        }
+
+        async function clearAllWorkoutLogs() {
+            if (confirm('Are you sure you want to delete all stored workout logs?')) {
+                await window.db.clearAllLogs();
+                await refreshLoggedStatus();
+                renderExercises();
+                updateMetricsDashboard();
+                renderFullHistory();
+            }
+        }
+
+        async function exportDatabaseData() {
+            const json = await window.db.exportData();
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `greek_physique_logs_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function openAdonisModal() {
+            document.getElementById('adonis-modal').classList.remove('hidden');
+            document.getElementById('adonis-modal').classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeAdonisModal() {
+            document.getElementById('adonis-modal').classList.add('hidden');
+            document.getElementById('adonis-modal').classList.remove('flex');
+        }
+
+        function calculateAdonisRatio() {
+            const s = parseFloat(document.getElementById('calc-shoulders').value);
+            const w = parseFloat(document.getElementById('calc-waist').value);
+            if (!s || !w || w <= 0) {
+                alert('Please enter valid measurements.');
+                return;
+            }
+            const ratio = (s / w).toFixed(3);
+            document.getElementById('adonis-ratio-val').innerText = ratio;
+            let verdict = '';
+            if (ratio >= 1.60 && ratio <= 1.63) {
+                verdict = '🏆 Perfect Golden Ratio! Classical Greek God Proportions.';
+            } else if (ratio < 1.618) {
+                verdict = `Current ratio is ${ratio}. Focus on wide lateral raises, lats, and cinching waist down to reach 1.618.`;
+            } else {
+                verdict = `Your ratio is ${ratio} — exceptionally wide V-taper!`;
+            }
+            document.getElementById('adonis-verdict').innerText = verdict;
+            document.getElementById('adonis-result').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

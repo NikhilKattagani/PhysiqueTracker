@@ -1,0 +1,18 @@
+{
+  "name": "Olympian Body - Greek Physique Tracker",
+  "short_name": "Olympian",
+  "description": "Greek God fixed-dumbbell routine tracker with offline database, rest timer, and anatomical form guides.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "images/stomach_vacuum.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
